@@ -9,8 +9,8 @@ import type { ILoggerFactory } from "@/handlers/logger-factory";
 import { LoggerService } from "@/handlers/logger";
 import { FileAnalysisService } from "@/services/file-analysis.service";
 import { BadRequestException } from "@/exceptions/runtime.exceptions";
-import { copyFileSync, existsSync, unlinkSync } from "node:fs";
-import { extname } from "node:path";
+import { existsSync, unlinkSync } from "node:fs";
+import { FileImportService } from "@/services/file-import.service";
 
 @route(AppConstants.apiRoute + "/file-storage")
 @before([authenticate(), authorizeRoles([ROLES.ADMIN, ROLES.OPERATOR])])
@@ -22,6 +22,7 @@ export class FileStorageController {
     private readonly fileStorageService: FileStorageService,
     private readonly multerService: MulterService,
     private readonly fileAnalysisService: FileAnalysisService,
+    private readonly fileImportService: FileImportService,
   ) {
     this.logger = loggerFactory(FileStorageController.name);
   }
@@ -235,45 +236,23 @@ export class FileStorageController {
     }
 
     const file = files[0];
-    await this.fileStorageService.validateUniqueFilename(file.originalname);
-
-    const ext = extname(file.originalname);
-    const tempPathWithExt = file.path + ext;
 
     try {
-      copyFileSync(file.path, tempPathWithExt);
-
-      const fileHash = await this.fileStorageService.calculateFileHash(tempPathWithExt);
-      this.logger.log(`Analyzing ${file.originalname}`);
-      const analysisResult = await this.fileAnalysisService.analyzeFile(tempPathWithExt);
-      const { metadata, thumbnails } = analysisResult;
-
-      const fileStorageId = await this.fileStorageService.saveFile(file, fileHash);
-      this.logger.log(`Saved ${file.originalname} as ${fileStorageId}`);
-
-      const thumbnailMetadata =
-        thumbnails.length > 0 ? await this.fileStorageService.saveThumbnails(fileStorageId, thumbnails) : [];
-
-      await this.fileStorageService.saveMetadata(
-        fileStorageId,
-        metadata,
-        fileHash,
-        file.originalname,
-        thumbnailMetadata,
-      );
+      const result = await this.fileImportService.importFile(file.path, file.originalname);
 
       res.send({
         message: "File uploaded successfully",
-        fileStorageId,
-        fileName: file.originalname,
-        fileSize: file.size,
-        fileHash,
-        metadata,
-        thumbnailCount: thumbnails.length,
+        fileStorageId: result.fileStorageId,
+        fileName: result.fileName,
+        fileSize: result.fileSize,
+        fileHash: result.fileHash,
+        metadata: result.metadata,
+        thumbnailCount: result.thumbnailCount,
       });
     } finally {
-      if (existsSync(tempPathWithExt)) {
-        unlinkSync(tempPathWithExt);
+      // FileImportService works on a copy, the multer temp file is ours to remove
+      if (existsSync(file.path)) {
+        unlinkSync(file.path);
       }
     }
   }

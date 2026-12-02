@@ -24,6 +24,7 @@ export const DITokens = {
   printQueueService: "printQueueService",
   fileStorageService: "fileStorageService",
   fileAnalysisService: "fileAnalysisService",
+  fileImportService: "fileImportService",
   printFileDownloaderService: "printFileDownloaderService",
   floorService: "floorService",
   yamlService: "yamlService",

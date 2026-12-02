@@ -70,6 +70,7 @@ import { PrintQueueService } from "@/services/print-queue.service";
 import { FileStorageService } from "@/services/file-storage.service";
 import { PrintJobService } from "@/services/orm/print-job.service";
 import { FileAnalysisService } from "@/services/file-analysis.service";
+import { FileImportService } from "@/services/file-import.service";
 import { PrintJobAnalysisTask } from "@/tasks/print-job-analysis.task";
 import { PrintFileDownloaderService } from "@/services/print-file-downloader.service";
 
@@ -170,6 +171,7 @@ export function configureContainer() {
     [di.printQueueService]: asClass(PrintQueueService).singleton(),
     [di.fileStorageService]: asClass(FileStorageService).singleton(),
     [di.fileAnalysisService]: asClass(FileAnalysisService).singleton(),
+    [di.fileImportService]: asClass(FileImportService).singleton(),
     [di.printFileDownloaderService]: asClass(PrintFileDownloaderService).singleton(),
 
     [di.bootTask]: asClass(BootTask),

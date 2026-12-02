@@ -11,8 +11,12 @@ import { existsSync, createReadStream, statSync } from "node:fs";
 import { Readable } from "node:stream";
 import { ConflictException } from "@/exceptions/runtime.exceptions";
 
+// Minimal shape needed by saveFile: either a path on disk (moved) or an in-memory buffer (written)
+export type StorableFile = Pick<Express.Multer.File, "originalname"> &
+  Partial<Pick<Express.Multer.File, "path" | "buffer">>;
+
 export interface IFileStorageService {
-  saveFile(file: Express.Multer.File, fileHash?: string): Promise<string>;
+  saveFile(file: StorableFile, fileHash?: string): Promise<string>;
   getFile(fileStorageId: string): Promise<Buffer>;
   deleteFile(fileStorageId: string): Promise<void>;
   getFilePath(fileStorageId: string): string;
@@ -99,7 +103,7 @@ export class FileStorageService implements IFileStorageService {
     }
   }
 
-  async saveFile(file: Express.Multer.File, fileHash?: string): Promise<string> {
+  async saveFile(file: StorableFile, fileHash?: string): Promise<string> {
     const fileExt = extname(file.originalname).toLowerCase();
 
     let fileId: string;

@@ -81,4 +81,5 @@ export const DITokens = {
   printerWebsocketTask: "printerWebsocketTask",
   printerWebsocketRestoreTask: "printerWebsocketRestoreTask",
   printJobAnalysisTask: "printJobAnalysisTask",
+  hotFolderTask: "hotFolderTask",
 } as const;

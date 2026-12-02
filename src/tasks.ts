@@ -28,5 +28,7 @@ export class ServerTasks {
     registerTask(DITokens.printerWebsocketRestoreTask, TaskPresets.PERIODIC, 15 * 1000, false),
     // Analyze pending print jobs every 30 seconds
     registerTask(DITokens.printJobAnalysisTask, TaskPresets.PERIODIC, 30 * 1000, false),
+    // Hot folder import: 1s tick, the task enforces HOT_FOLDER_POLL_INTERVAL_SECONDS and is a no-op when disabled
+    registerTask(DITokens.hotFolderTask, TaskPresets.PERIODIC, 1000, false),
   ];
 }
